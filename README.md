@@ -18,6 +18,10 @@ pip install -r requirements.txt
 python main.py --report daily_sales --demo --open
 ```
 
+生成的报表效果如下：
+
+![销售日报演示](docs/images/report-full.png)
+
 - `--demo` 自动创建 SQLite 演示数据库（30 天模拟销售数据）
 - `--report daily_sales` 运行 `config/reports/daily_sales.yaml` 中定义的报表
 - `--open` 生成后自动在浏览器中打开
