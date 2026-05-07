@@ -140,10 +140,10 @@ class TestReportGenerator:
 
             charts = result.get("charts", [])
             assert len(charts) == 2
-            assert charts[0]["id"] == "chart_0"
+            assert charts[0]["id"].startswith("chart_0_")
             assert charts[0]["title"] == "7-Day GMV Trend"
-            assert "echarts" in charts[0]["html"].lower() or "<div" in charts[0]["html"]
-            assert charts[1]["id"] == "chart_1"
+            assert "<div" in charts[0]["html"] or "<script" in charts[0]["html"]
+            assert charts[1]["id"].startswith("chart_1_")
             assert charts[1]["title"] == "Top Products"
 
     def test_report_generator_kpi_change_str(self):

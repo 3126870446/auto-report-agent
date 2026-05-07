@@ -1,6 +1,8 @@
 """ReportGenerator agent -- renders KPIs, charts, and HTML reports."""
 
 import os
+import re
+import uuid
 from datetime import date
 
 import pandas as pd
@@ -151,13 +153,15 @@ class ReportGenerator(BaseAgent):
                 self.logger.warning("[%s] Skipping chart '%s': no data for source '%s'", self.name, title, source)
                 continue
 
+            chart_id = f"chart_{idx}_{uuid.uuid4().hex[:8]}"
+
             try:
                 if chart_type == "line":
-                    chart_html = self._make_line(df, cfg, title)
+                    chart_html = self._make_line(df, cfg, chart_id)
                 elif chart_type == "bar":
-                    chart_html = self._make_bar(df, cfg, title)
+                    chart_html = self._make_bar(df, cfg, chart_id)
                 elif chart_type == "pie":
-                    chart_html = self._make_pie(df, cfg, title)
+                    chart_html = self._make_pie(df, cfg, chart_id)
                 else:
                     self.logger.warning("[%s] Unknown chart type '%s', skipping", self.name, chart_type)
                     continue
@@ -166,13 +170,44 @@ class ReportGenerator(BaseAgent):
                 raise ReportGenerateError(f"Failed to render chart '{title}': {exc}") from exc
 
             results.append({
-                "id": f"chart_{idx}",
+                "id": chart_id,
                 "title": title,
                 "html": chart_html,
             })
         return results
 
-    def _make_line(self, df: pd.DataFrame, cfg: dict, title: str) -> str:
+    @staticmethod
+    def _extract_chart_snippet(full_html: str, chart_id: str) -> str:
+        """Extract just the <div> and <script> from PyEcharts full-page output.
+
+        PyEcharts render_embed() returns a complete HTML document. We only need
+        the chart container div and its initialization script.
+        """
+        # Extract the <div ...>...</div>
+        div_match = re.search(r'(<div\s+id="[^"]*"[^>]*>.*?</div>)', full_html, re.DOTALL)
+        # Extract the <script>...</script>
+        script_match = re.search(r'(<script>.*?</script>)', full_html, re.DOTALL)
+
+        parts = []
+        if div_match:
+            div_html = div_match.group(1)
+            # Replace the random PyEcharts ID with our deterministic chart_id
+            div_html = re.sub(r'id="[^"]*"', f'id="{chart_id}"', div_html)
+            # Force 100% width, remove hardcoded px width
+            div_html = re.sub(r'width:\s*\d+px', 'width:100%', div_html)
+            parts.append(div_html)
+        if script_match:
+            script_html = script_match.group(1)
+            # Replace the old ID references in the script with our chart_id
+            old_id_match = re.search(r"getElementById\('([^']+)'\)", script_html)
+            if old_id_match:
+                old_id = old_id_match.group(1)
+                script_html = script_html.replace(old_id, chart_id)
+            parts.append(script_html)
+
+        return "\n".join(parts)
+
+    def _make_line(self, df: pd.DataFrame, cfg: dict, chart_id: str) -> str:
         """Create a smooth line chart."""
         days = cfg.get("days")
         if days:
@@ -184,10 +219,14 @@ class ReportGenerator(BaseAgent):
         c = Line()
         c.add_xaxis(x_data)
         c.add_yaxis(cfg["y"], y_data, is_smooth=True)
-        c.set_global_opts(title_opts=opts.TitleOpts(title=title))
-        return c.render_embed()
+        c.set_global_opts(
+            title_opts=opts.TitleOpts(title=""),
+            tooltip_opts=opts.TooltipOpts(trigger="axis"),
+        )
+        full_html = c.render_embed()
+        return self._extract_chart_snippet(full_html, chart_id)
 
-    def _make_bar(self, df: pd.DataFrame, cfg: dict, title: str) -> str:
+    def _make_bar(self, df: pd.DataFrame, cfg: dict, chart_id: str) -> str:
         """Create a bar chart with rotated x-axis labels."""
         x_data = df[cfg["x"]].astype(str).tolist()
         y_data = df[cfg["y"]].tolist()
@@ -196,12 +235,13 @@ class ReportGenerator(BaseAgent):
         c.add_xaxis(x_data)
         c.add_yaxis(cfg["y"], y_data)
         c.set_global_opts(
-            title_opts=opts.TitleOpts(title=title),
+            title_opts=opts.TitleOpts(title=""),
             xaxis_opts=opts.AxisOpts(axislabel_opts=opts.LabelOpts(rotate=30)),
         )
-        return c.render_embed()
+        full_html = c.render_embed()
+        return self._extract_chart_snippet(full_html, chart_id)
 
-    def _make_pie(self, df: pd.DataFrame, cfg: dict, title: str) -> str:
+    def _make_pie(self, df: pd.DataFrame, cfg: dict, chart_id: str) -> str:
         """Create a pie chart with percentage labels."""
         names = df[cfg["name_col"]].tolist()
         values = df[cfg["value_col"]].tolist()
@@ -209,9 +249,10 @@ class ReportGenerator(BaseAgent):
 
         c = Pie()
         c.add("", data_pair)
-        c.set_global_opts(title_opts=opts.TitleOpts(title=title))
+        c.set_global_opts(title_opts=opts.TitleOpts(title=""))
         c.set_series_opts(label_opts=opts.LabelOpts(formatter="{b}: {d}%"))
-        return c.render_embed()
+        full_html = c.render_embed()
+        return self._extract_chart_snippet(full_html, chart_id)
 
     # ------------------------------------------------------------------
     # HTML rendering
