@@ -33,7 +33,14 @@ class DataFetcher(BaseAgent):
             sql_template = source.get("sql_template", source.get("sql"))
 
             # 1. Merge global params with source-specific params
-            merged_params = {**context.get("params", {}), **source.get("params", {})}
+            # Source params may reference global vars (e.g. start_date: "{{ yesterday }}"),
+            # so render them against the global params first.
+            global_params = context.get("params", {})
+            raw_source_params = source.get("params", {})
+            rendered_source_params = {
+                k: Template(str(v)).render(**global_params) for k, v in raw_source_params.items()
+            }
+            merged_params = {**global_params, **rendered_source_params}
 
             # 2. Render SQL template
             rendered_sql = Template(sql_template).render(**merged_params)
