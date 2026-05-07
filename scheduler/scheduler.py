@@ -31,7 +31,7 @@ def run_report_job(report_config_path: str) -> None:
 
     try:
         report_config = load_yaml(report_config_path)
-        logger.info("Running scheduled report: %s", report_config.get("report_name", report_config_path))
+        logger.info("执行定时报表: %s", report_config.get("report_name", report_config_path))
 
         orchestrator = PipelineOrchestrator(
             report_config=report_config,
@@ -42,12 +42,12 @@ def run_report_job(report_config_path: str) -> None:
         )
         context = orchestrator.run()
         logger.info(
-            "Report '%s' completed. Output: %s",
+            "报表 '%s' 执行完成，输出: %s",
             report_config.get("report_name"),
             context.get("report_path"),
         )
     except Exception:
-        logger.exception("Failed to run scheduled report: %s", report_config_path)
+        logger.exception("定时报表执行失败: %s", report_config_path)
 
 
 def start_scheduler(
@@ -84,7 +84,7 @@ def start_scheduler(
     report_files = sorted(glob.glob(pattern))
 
     if not report_files:
-        logger.warning("No report configs found in '%s'", reports_dir)
+        logger.warning("未在 '%s' 中找到报表配置文件", reports_dir)
         return
 
     for report_path in report_files:
@@ -93,14 +93,14 @@ def start_scheduler(
         cron_expr = report_config.get("schedule")
 
         if not cron_expr:
-            logger.warning("Report '%s' has no 'schedule' field, skipping", report_name)
+            logger.warning("报表 '%s' 未配置 'schedule' 字段，跳过", report_name)
             continue
 
         # Parse 5-field cron: minute hour day month day_of_week
         parts = cron_expr.strip().split()
         if len(parts) != 5:
             logger.error(
-                "Report '%s' has invalid cron expression '%s' (expected 5 fields), skipping",
+                "报表 '%s' 的 Cron 表达式 '%s' 无效（需要 5 个字段），跳过",
                 report_name,
                 cron_expr,
             )
@@ -123,11 +123,11 @@ def start_scheduler(
             name=report_name,
             replace_existing=True,
         )
-        logger.info("Scheduled report '%s' with cron '%s'", report_name, cron_expr)
+        logger.info("已注册定时报表 '%s'，Cron: '%s'", report_name, cron_expr)
 
-    logger.info("Starting scheduler with %d job(s)", len(scheduler.get_jobs()))
+    logger.info("调度服务已启动，共 %d 个任务", len(scheduler.get_jobs()))
 
     try:
         scheduler.start()
     except (KeyboardInterrupt, SystemExit):
-        logger.info("Scheduler stopped by user")
+        logger.info("调度服务已停止")

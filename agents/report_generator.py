@@ -61,7 +61,7 @@ class ReportGenerator(BaseAgent):
             raise ReportGenerateError(f"Failed to write report to '{report_path}': {exc}") from exc
 
         context["report_path"] = report_path
-        self.logger.info("[%s] Report saved to '%s'", self.name, report_path)
+        self.logger.info("[%s] 报表已保存: %s", self.name, report_path)
         return context
 
     # ------------------------------------------------------------------
@@ -151,7 +151,7 @@ class ReportGenerator(BaseAgent):
             df = data.get(source)
 
             if df is None or df.empty:
-                self.logger.warning("[%s] Skipping chart '%s': no data for source '%s'", self.name, title, source)
+                self.logger.warning("[%s] 跳过图表 '%s': 数据源 '%s' 无数据", self.name, title, source)
                 continue
 
             chart_id = f"chart_{idx}_{uuid.uuid4().hex[:8]}"
@@ -164,10 +164,10 @@ class ReportGenerator(BaseAgent):
                 elif chart_type == "pie":
                     chart_html = self._make_pie(df, cfg, chart_id)
                 else:
-                    self.logger.warning("[%s] Unknown chart type '%s', skipping", self.name, chart_type)
+                    self.logger.warning("[%s] 未知图表类型 '%s'，跳过", self.name, chart_type)
                     continue
             except Exception as exc:
-                self.logger.error("[%s] Failed to render chart '%s': %s", self.name, title, exc)
+                self.logger.error("[%s] 图表 '%s' 渲染失败: %s", self.name, title, exc)
                 raise ReportGenerateError(f"Failed to render chart '{title}': {exc}") from exc
 
             results.append({

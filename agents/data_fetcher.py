@@ -44,7 +44,7 @@ class DataFetcher(BaseAgent):
 
             # 2. Render SQL template
             rendered_sql = Template(sql_template).render(**merged_params)
-            self.logger.debug("[%s] Rendered SQL for '%s': %s", self.name, source_name, rendered_sql)
+            self.logger.debug("[%s] 渲染 SQL（'%s'）: %s", self.name, source_name, rendered_sql)
 
             # 3. Get engine
             db_config = self.databases_config.get(db_name)
@@ -70,6 +70,6 @@ class DataFetcher(BaseAgent):
 
             # 5. Store result
             context["data"][source_name] = df
-            self.logger.info("[%s] Fetched %d rows from '%s'", self.name, len(df), source_name)
+            self.logger.info("[%s] 查询完成（'%s'）: %d 行", self.name, source_name, len(df))
 
         return context

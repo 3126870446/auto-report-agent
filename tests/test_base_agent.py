@@ -125,8 +125,8 @@ class TestBaseAgent:
             agent.run(ctx)
 
         messages = [call.args[0] for call in mock_info.call_args_list]
-        assert any("Started" in m for m in messages), f"Missing 'Started' in {messages}"
-        assert any("Completed" in m for m in messages), f"Missing 'Completed' in {messages}"
+        assert any("开始执行" in m for m in messages), f"Missing '开始执行' in {messages}"
+        assert any("执行完成" in m for m in messages), f"Missing '执行完成' in {messages}"
 
     def test_base_agent_run_logs_error_and_reraises(self):
         """run() logs the exception and re-raises it."""
@@ -139,4 +139,4 @@ class TestBaseAgent:
 
         mock_error.assert_called_once()
         error_msg = mock_error.call_args[0][0]
-        assert "Failed" in error_msg or "failed" in error_msg
+        assert "执行失败" in error_msg

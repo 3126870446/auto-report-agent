@@ -1,4 +1,4 @@
-report_name: "Sales Daily Report"
+report_name: "销售日报"
 schedule: "0 8 * * *"
 
 data_sources:

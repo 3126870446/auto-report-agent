@@ -1,90 +1,90 @@
-# Auto Report Agent
+# 自动化报表生成系统
 
-An automated report generation and distribution system built on an agent-based pipeline architecture. It fetches data from databases, cleans and transforms it, generates HTML reports with KPIs and interactive charts, and delivers them via push channels (e.g. WeChat Work webhooks).
+基于 Agent 管道架构的自动化数据报表系统。从数据库拉取数据、清洗转换、生成交互式 HTML 报表（含 KPI 指标与图表），并推送到企业微信等渠道。
 
-## Quick Start
+## 快速开始
 
-### Install
+### 安装依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Run with Demo Data
+### 演示模式
 
-Generate a demo SQLite database and run the daily sales report:
+使用内置模拟数据一键体验：
 
 ```bash
-python main.py --demo --report daily_sales --open
+python main.py --report daily_sales --demo --open
 ```
 
-- `--demo` initializes `demo/demo.db` with 30 days of sample order data.
-- `--report daily_sales` runs the report defined in `config/reports/daily_sales.yaml`.
-- `--open` opens the generated HTML report in your default browser.
+- `--demo` 自动创建 SQLite 演示数据库（30 天模拟销售数据）
+- `--report daily_sales` 运行 `config/reports/daily_sales.yaml` 中定义的报表
+- `--open` 生成后自动在浏览器中打开
 
-### Run with a Real Database
+### 连接真实数据库
 
-1. Edit `config/databases.yaml` to add your database connection:
+1. 编辑 `config/databases.yaml`，添加数据库连接：
 
 ```yaml
 connections:
-  my_db:
+  main_db:
     type: mysql
-    url: "mysql+pymysql://user:pass@host:3306/mydb"
+    url: "mysql+pymysql://用户名:密码@主机:3306/数据库名"
 ```
 
-2. Create or edit a report config in `config/reports/` (see `config/reports/daily_sales.yaml` for an example).
+2. 在 `config/reports/` 下创建或编辑报表配置（参考 `daily_sales.yaml`）
 
-3. Run:
+3. 运行：
 
 ```bash
-python main.py --report daily_sales
+python main.py --report daily_sales --open
 ```
 
-### Schedule Reports
+### 定时调度
 
-Start the scheduler service to run reports on their configured cron schedules:
+启动调度服务，按配置中的 Cron 表达式自动执行报表：
 
 ```bash
 python main.py --serve
 ```
 
-The scheduler reads all `*.yaml` files from `config/reports/`, parses the `schedule` field (5-field cron expression), and runs each report automatically. Timezone is set to `Asia/Shanghai`.
+系统会扫描 `config/reports/` 下所有 YAML 文件，解析 `schedule` 字段（5 位 Cron 表达式），自动定时运行。时区为 `Asia/Shanghai`。
 
-## Project Structure
+## 项目结构
 
-| Path | Description |
-|------|-------------|
-| `main.py` | CLI entry point (`--report`, `--demo`, `--serve`, `--open`) |
-| `orchestrator.py` | `PipelineOrchestrator` -- chains agents into a pipeline |
-| `agents/base.py` | `BaseAgent` abstract class and `PipelineContext` dict |
-| `agents/data_fetcher.py` | Executes SQL queries against configured databases |
-| `agents/data_cleaner.py` | Applies cleaning rules (fillna, cast_type, clip_outliers, etc.) |
-| `agents/report_generator.py` | Computes KPIs, renders PyEcharts charts, produces HTML reports |
-| `agents/push_sender.py` | Delivers reports via push channels (WeChat Work webhook) |
-| `scheduler/scheduler.py` | APScheduler-based cron scheduler for report pipelines |
-| `demo/init_demo_db.py` | Generates a demo SQLite database with sample order data |
-| `utils/config.py` | YAML loading and template variable helpers |
-| `utils/db_engine.py` | SQLAlchemy engine creation and caching |
-| `utils/logger.py` | Rotating file + console logger setup |
-| `utils/exceptions.py` | Custom exception hierarchy |
-| `config/databases.yaml` | Database connection definitions |
-| `config/push_channels.yaml` | Push channel definitions (e.g. WeChat Work webhook URL) |
-| `config/reports/*.yaml` | Report configurations (data sources, KPIs, charts, schedule) |
-| `templates/report.html.j2` | Jinja2 HTML report template |
-| `tests/` | Unit and integration tests |
+| 路径 | 说明 |
+|------|------|
+| `main.py` | 命令行入口（`--report`、`--demo`、`--serve`、`--open`） |
+| `orchestrator.py` | 管道编排器，串联 4 个 Agent |
+| `agents/base.py` | `BaseAgent` 抽象基类与 `PipelineContext` 上下文 |
+| `agents/data_fetcher.py` | 数据接入 Agent：执行 SQL 查询 |
+| `agents/data_cleaner.py` | 数据清洗 Agent：空值填充、类型转换、离群值裁剪等 |
+| `agents/report_generator.py` | 报表生成 Agent：KPI 计算、PyEcharts 图表、HTML 渲染 |
+| `agents/push_sender.py` | 推送 Agent：企业微信 Webhook 推送 |
+| `scheduler/scheduler.py` | APScheduler 定时调度封装 |
+| `demo/init_demo_db.py` | 演示数据生成脚本 |
+| `utils/config.py` | YAML 配置加载与模板变量工具 |
+| `utils/db_engine.py` | SQLAlchemy 引擎创建与缓存 |
+| `utils/logger.py` | 滚动文件 + 控制台日志 |
+| `utils/exceptions.py` | 自定义异常层级 |
+| `config/databases.yaml` | 数据库连接配置 |
+| `config/push_channels.yaml` | 推送渠道配置（企业微信 Webhook 地址） |
+| `config/reports/*.yaml` | 报表配置（数据源、KPI、图表、调度时间） |
+| `templates/report.html.j2` | Jinja2 HTML 报表模板 |
+| `tests/` | 单元测试与集成测试 |
 
-## How to Add a New Report
+## 新增报表
 
-1. Create a YAML file in `config/reports/`, for example `config/reports/weekly_inventory.yaml`:
+在 `config/reports/` 下创建 YAML 文件，例如 `config/reports/weekly_inventory.yaml`：
 
 ```yaml
-report_name: "Weekly Inventory Report"
-schedule: "0 9 * * 1"   # Every Monday at 9:00 AM
+report_name: "库存周报"
+schedule: "0 9 * * 1"   # 每周一上午 9 点
 
 data_sources:
   - name: inventory_summary
-    database: my_db
+    database: main_db
     sql_template: |
       SELECT product_name, SUM(quantity) as total_qty
       FROM inventory
@@ -94,14 +94,14 @@ data_sources:
 cleaning_rules: {}
 
 kpis:
-  - name: "Total Items"
+  - name: "库存总量"
     source: inventory_summary
     column: total_qty
     aggregation: sum
 
 charts:
   - type: bar
-    title: "Inventory by Product"
+    title: "各商品库存量"
     source: inventory_summary
     x: product_name
     y: total_qty
@@ -110,31 +110,39 @@ push:
   channel: wechat_work
 ```
 
-2. Add the database connection to `config/databases.yaml` if not already present.
+运行：`python main.py --report weekly_inventory`
 
-3. Run manually: `python main.py --report weekly_inventory`
+## 新增推送渠道
 
-4. For scheduled execution, restart the scheduler: `python main.py --serve`
-
-## How to Add a New Push Channel
-
-1. Edit `config/push_channels.yaml` and add a new channel entry:
+1. 编辑 `config/push_channels.yaml`，添加渠道：
 
 ```yaml
 channels:
   wechat_work:
     type: wechat_work
-    webhook_url: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=YOUR_KEY"
-  my_webhook:
-    type: webhook
-    url: "https://hooks.example.com/report"
+    webhook_url: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=你的KEY"
+  dingtalk:
+    type: dingtalk
+    webhook_url: "https://oapi.dingtalk.com/robot/send?access_token=你的TOKEN"
 ```
 
-2. Reference the channel name in your report config:
+2. 在报表配置中引用渠道名：
 
 ```yaml
 push:
-  channel: my_webhook
+  channel: dingtalk
 ```
 
-3. If the channel type is not yet supported by `PushSender`, add a handler method in `agents/push_sender.py` and register it in the `execute()` dispatch logic.
+3. 若渠道类型尚未支持，在 `agents/push_sender.py` 中添加对应的发送方法。
+
+## 技术栈
+
+| 组件 | 技术 |
+|------|------|
+| 数据库连接 | SQLAlchemy |
+| 数据处理 | pandas |
+| 可视化 | PyEcharts（交互式图表） |
+| HTML 模板 | Jinja2 |
+| 定时调度 | APScheduler |
+| 配置管理 | PyYAML |
+| 推送 | 企业微信 Webhook API |

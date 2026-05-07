@@ -59,7 +59,7 @@ class PipelineOrchestrator:
         )
 
         for agent in self.agents:
-            logger.info("Running agent: %s", agent.name)
+            logger.info("执行 Agent: %s", agent.name)
             context = agent.run(context)
 
         return context

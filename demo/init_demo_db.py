@@ -1,4 +1,4 @@
-"""Initialize a demo SQLite database with sample order data."""
+"""初始化演示 SQLite 数据库，生成模拟订单数据。"""
 
 import os
 import random
@@ -6,39 +6,38 @@ import sqlite3
 from datetime import date, timedelta
 
 PRODUCTS = [
-    "Laptop", "Phone", "Tablet", "Headphones", "Keyboard",
-    "Mouse", "Monitor", "Speaker", "Camera", "Watch",
+    "笔记本电脑", "手机", "平板电脑", "耳机", "键盘",
+    "鼠标", "显示器", "音箱", "相机", "手表",
 ]
 
-REGIONS = ["North", "South", "East", "West", "Central"]
+REGIONS = ["华北", "华南", "华东", "西部", "华中"]
 
-# Base prices for each product (used to generate realistic amounts).
+# 各商品基础单价（用于生成模拟金额）
 BASE_PRICES = {
-    "Laptop": 4999.0,
-    "Phone": 2999.0,
-    "Tablet": 1999.0,
-    "Headphones": 399.0,
-    "Keyboard": 199.0,
-    "Mouse": 99.0,
-    "Monitor": 1599.0,
-    "Speaker": 599.0,
-    "Camera": 3499.0,
-    "Watch": 1299.0,
+    "笔记本电脑": 4999.0,
+    "手机": 2999.0,
+    "平板电脑": 1999.0,
+    "耳机": 399.0,
+    "键盘": 199.0,
+    "鼠标": 99.0,
+    "显示器": 1599.0,
+    "音箱": 599.0,
+    "相机": 3499.0,
+    "手表": 1299.0,
 }
 
 
 def init_demo_db(db_path: str = "demo/demo.db") -> None:
-    """Create (or recreate) the demo SQLite database with sample order data.
+    """创建（或重建）演示数据库，生成 30 天模拟订单数据。
 
-    Generates 30 days of random orders (today-30 to today) with 20-50 orders
-    per day across 10 product types and 5 regions.
+    每天随机生成 20-50 笔订单，覆盖 10 种商品和 5 个区域。
 
     Args:
-        db_path: Path for the SQLite database file.
+        db_path: SQLite 数据库文件路径。
     """
     os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
 
-    # Remove existing DB so we start fresh.
+    # 删除旧数据库，从头开始
     if os.path.exists(db_path):
         os.remove(db_path)
 
@@ -85,7 +84,7 @@ def init_demo_db(db_path: str = "demo/demo.db") -> None:
     conn.commit()
     conn.close()
 
-    print(f"Demo database created at '{db_path}' with {total_rows} rows.")
+    print(f"演示数据库已创建: {db_path}（共 {total_rows} 条记录）")
 
 
 if __name__ == "__main__":

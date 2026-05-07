@@ -25,7 +25,7 @@ class PushSender(BaseAgent):
         report_config = context.get("report_config", {})
         push_config = report_config.get("push")
         if not push_config or not push_config.get("channel"):
-            self.logger.warning("[%s] No push channel configured", self.name)
+            self.logger.warning("[%s] 未配置推送渠道", self.name)
             context["push_result"] = {"success": False, "reason": "no channel"}
             return context
 
@@ -36,7 +36,7 @@ class PushSender(BaseAgent):
         channel_cfg = channels.get(channel_name)
         if channel_cfg is None:
             self.logger.error(
-                "[%s] Channel '%s' not found in channels_config", self.name, channel_name
+                "[%s] 推送渠道 '%s' 未在配置中找到", self.name, channel_name
             )
             context["push_result"] = {"success": False, "reason": "channel not found"}
             return context
@@ -47,11 +47,11 @@ class PushSender(BaseAgent):
             if channel_type == "wechat_work":
                 self._send_wechat_work(channel_cfg, context)
             else:
-                self.logger.error("[%s] Unsupported channel type: '%s'", self.name, channel_type)
+                self.logger.error("[%s] 不支持的渠道类型: '%s'", self.name, channel_type)
                 context["push_result"] = {"success": False, "reason": "unsupported channel type"}
                 return context
         except Exception:
-            self.logger.error("[%s] Push failed:\n%s", self.name, traceback.format_exc())
+            self.logger.error("[%s] 推送失败:\n%s", self.name, traceback.format_exc())
             context["push_result"] = {"success": False, "reason": "push failed"}
             return context
 
@@ -100,4 +100,4 @@ class PushSender(BaseAgent):
             errmsg = resp_json.get("errmsg", "unknown error")
             raise RuntimeError(f"WeChat Work API error {errcode}: {errmsg}")
 
-        self.logger.info("[%s] WeChat Work push succeeded", self.name)
+        self.logger.info("[%s] 企业微信推送成功", self.name)

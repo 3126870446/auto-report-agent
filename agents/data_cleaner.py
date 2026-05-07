@@ -27,7 +27,7 @@ class DataCleaner(BaseAgent):
         for source_name, rules in cleaning_rules.items():
             if source_name not in context["data"]:
                 self.logger.warning(
-                    "[%s] Source '%s' not found in data, skipping",
+                    "[%s] 数据源 '%s' 不存在，跳过",
                     self.name,
                     source_name,
                 )
@@ -39,7 +39,7 @@ class DataCleaner(BaseAgent):
                 action = rule.get("action")
                 if action is None:
                     self.logger.warning(
-                        "[%s] Rule missing 'action' key, skipping: %s",
+                        "[%s] 清洗规则缺少 'action' 字段，跳过: %s",
                         self.name,
                         rule,
                     )
@@ -48,7 +48,7 @@ class DataCleaner(BaseAgent):
                 handler = self._get_handler(action)
                 if handler is None:
                     self.logger.warning(
-                        "[%s] Unknown cleaning action '%s', skipping",
+                        "[%s] 未知清洗操作 '%s'，跳过",
                         self.name,
                         action,
                     )

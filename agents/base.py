@@ -46,17 +46,17 @@ class BaseAgent(ABC):
         * Logs ``[name] Completed in X.XXs`` on success.
         * Logs the full traceback at ERROR level on failure, then re-raises.
         """
-        self.logger.info("[%s] Started", self.name)
+        self.logger.info("[%s] 开始执行", self.name)
         start = time.perf_counter()
         try:
             result = self.execute(context)
             elapsed = time.perf_counter() - start
-            self.logger.info("[%s] Completed in %.2fs", self.name, elapsed)
+            self.logger.info("[%s] 执行完成，耗时 %.2f 秒", self.name, elapsed)
             return result
         except Exception:
             elapsed = time.perf_counter() - start
             self.logger.error(
-                "[%s] Failed after %.2fs:\n%s",
+                "[%s] 执行失败，耗时 %.2f 秒:\n%s",
                 self.name,
                 elapsed,
                 traceback.format_exc(),
