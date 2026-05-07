@@ -29,8 +29,8 @@ class DataFetcher(BaseAgent):
 
         for source in data_sources:
             source_name = source["name"]
-            db_name = source["db"]
-            sql_template = source["sql"]
+            db_name = source.get("database", source.get("db"))
+            sql_template = source.get("sql_template", source.get("sql"))
 
             # 1. Merge global params with source-specific params
             merged_params = {**context.get("params", {}), **source.get("params", {})}
