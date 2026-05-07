@@ -8,6 +8,7 @@ from datetime import date
 import pandas as pd
 from jinja2 import Environment, FileSystemLoader
 from pyecharts.charts import Bar, Line, Pie
+from pyecharts.commons.utils import JsCode
 import pyecharts.options as opts
 
 from agents.base import BaseAgent, PipelineContext
@@ -227,7 +228,7 @@ class ReportGenerator(BaseAgent):
         return self._extract_chart_snippet(full_html, chart_id)
 
     def _make_bar(self, df: pd.DataFrame, cfg: dict, chart_id: str) -> str:
-        """Create a bar chart with rotated x-axis labels."""
+        """Create a bar chart with rotated x-axis labels and abbreviated values."""
         x_data = df[cfg["x"]].astype(str).tolist()
         y_data = df[cfg["y"]].tolist()
 
@@ -237,6 +238,17 @@ class ReportGenerator(BaseAgent):
         c.set_global_opts(
             title_opts=opts.TitleOpts(title=""),
             xaxis_opts=opts.AxisOpts(axislabel_opts=opts.LabelOpts(rotate=30)),
+        )
+        c.set_series_opts(
+            label_opts=opts.LabelOpts(
+                position="top",
+                formatter=JsCode(
+                    "function(p){var v=p.value;if(v>=1e8)return(v/1e8).toFixed(1)+'亿';"
+                    "if(v>=1e4)return(v/1e4).toFixed(1)+'万';"
+                    "if(v>=1e3)return(v/1e3).toFixed(1)+'K';"
+                    "return v%1===0?v:v.toFixed(1);}"
+                ),
+            ),
         )
         full_html = c.render_embed()
         return self._extract_chart_snippet(full_html, chart_id)

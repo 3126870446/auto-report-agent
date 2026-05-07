@@ -52,18 +52,18 @@ cleaning_rules:
       value: 0
 
 kpis:
-  - name: "Today Orders"
+  - name: "今日订单数"
     source: sales_summary
     column: order_count
     aggregation: sum
     compare: yesterday
-  - name: "Today GMV"
+  - name: "今日 GMV"
     source: sales_summary
     column: total_amount
     aggregation: sum
     format: "¥{:,.2f}"
     compare: yesterday
-  - name: "Avg Order Value"
+  - name: "平均客单价"
     source: sales_summary
     column: avg_amount
     aggregation: mean
@@ -71,18 +71,18 @@ kpis:
 
 charts:
   - type: line
-    title: "7-Day GMV Trend"
+    title: "近 7 天 GMV 趋势"
     source: sales_summary
     x: dt
     y: total_amount
     days: 7
   - type: bar
-    title: "Top 10 Products by Revenue"
+    title: "Top 10 商品销售额"
     source: top_products
     x: product_name
     y: revenue
   - type: pie
-    title: "Order Share by Product"
+    title: "各商品订单占比"
     source: top_products
     name_col: product_name
     value_col: order_count
