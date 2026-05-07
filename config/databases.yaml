@@ -1,0 +1,4 @@
+connections:
+  demo_db:
+    type: sqlite
+    url: "sqlite:///demo/demo.db"

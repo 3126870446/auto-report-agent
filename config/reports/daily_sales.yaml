@@ -1,0 +1,91 @@
+report_name: "Sales Daily Report"
+schedule: "0 8 * * *"
+
+data_sources:
+  - name: sales_summary
+    database: demo_db
+    sql_template: |
+      SELECT
+        DATE(order_date) as dt,
+        COUNT(*) as order_count,
+        SUM(amount) as total_amount,
+        AVG(amount) as avg_amount
+      FROM orders
+      WHERE order_date >= '{{ start_date }}'
+        AND order_date < '{{ end_date }}'
+      GROUP BY DATE(order_date)
+    params:
+      start_date: "{{ yesterday }}"
+      end_date: "{{ today }}"
+
+  - name: top_products
+    database: demo_db
+    sql_template: |
+      SELECT
+        product_name,
+        SUM(amount) as revenue,
+        COUNT(*) as order_count
+      FROM orders
+      WHERE order_date >= '{{ start_date }}'
+        AND order_date < '{{ end_date }}'
+      GROUP BY product_name
+      ORDER BY revenue DESC
+      LIMIT 10
+    params:
+      start_date: "{{ yesterday }}"
+      end_date: "{{ today }}"
+
+cleaning_rules:
+  sales_summary:
+    - column: total_amount
+      action: fillna
+      value: 0
+    - column: avg_amount
+      action: fillna
+      value: 0
+    - column: order_count
+      action: cast_type
+      dtype: int
+  top_products:
+    - column: revenue
+      action: fillna
+      value: 0
+
+kpis:
+  - name: "Today Orders"
+    source: sales_summary
+    column: order_count
+    aggregation: sum
+    compare: yesterday
+  - name: "Today GMV"
+    source: sales_summary
+    column: total_amount
+    aggregation: sum
+    format: "¥{:,.2f}"
+    compare: yesterday
+  - name: "Avg Order Value"
+    source: sales_summary
+    column: avg_amount
+    aggregation: mean
+    format: "¥{:,.2f}"
+
+charts:
+  - type: line
+    title: "7-Day GMV Trend"
+    source: sales_summary
+    x: dt
+    y: total_amount
+    days: 7
+  - type: bar
+    title: "Top 10 Products by Revenue"
+    source: top_products
+    x: product_name
+    y: revenue
+  - type: pie
+    title: "Order Share by Product"
+    source: top_products
+    name_col: product_name
+    value_col: order_count
+
+push:
+  channel: wechat_work

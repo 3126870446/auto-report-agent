@@ -1,0 +1,4 @@
+channels:
+  wechat_work:
+    type: wechat_work
+    webhook_url: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=YOUR_KEY_HERE"
